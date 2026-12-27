@@ -122,6 +122,19 @@ test('swimming starts independently; climbing price changes never reprice existi
   assert.equal(balanceOf(account.records), 22);
   assert.equal(account.records.find(r => r.id === 'old-climb').amount, 10);
 });
+test('jump rope starts available on an existing account and resets on Monday without changing earnings', () => {
+  const friday = new Date(2026, 10, 20), sunday = new Date(2026, 10, 22, 12), monday = new Date(2026, 10, 23);
+  const rope = TASKS.find(t => t.name === '跳绳');
+  const state = currentTaskState({ taskProgress: { 游泳: 2, 攀岩课: 1 }, resetState: { lastWeekReset: weekKey(friday) } }, friday);
+  assert.equal(taskCount(state, rope, friday), 0);
+  assert.equal(state.taskProgress['游泳'], 2);
+  assert.equal(state.taskProgress['攀岩课'], 1);
+  const records = [record('prior', 10), makeRecord('收入', rope.name, rope.amount)];
+  state.taskProgress[rope.name]++;
+  assert.equal(taskCount(state, rope, sunday), rope.max);
+  assert.equal(taskCount(state, rope, monday), 0);
+  assert.equal(balanceOf(records), 16);
+});
 test('history sorts by date rather than merge order and hides tombstones only in the view', () => {
   const records = [record('old'), record('new', 1, { createdAt: '2026-11-18T00:00:00Z' }), record('deleted', 3, { deletedAt: 'yes' })];
   assert.deepEqual(visibleRecords(records).map(r => r.id), ['new', 'old']); assert.equal(records.length, 3);

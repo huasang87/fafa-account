@@ -1,6 +1,6 @@
 import { VERSION, TASKS, BACKUP_KEY, STORAGE_KEY, money, parseAmount, loadAccount, saveAccount,
   emptyAccount, mergeAccounts, balanceOf, visibleRecords, wishProgress, taskCount, currentTaskState,
-  nextTimestamp, makeRecord, snapshotLocal } from './core.js?v=3.0.2';
+  nextTimestamp, makeRecord, snapshotLocal } from './core.js?v=3.0.3';
 
 const $ = id => document.getElementById(id);
 const preview = new URLSearchParams(location.search).get('preview') === '1';
@@ -32,7 +32,7 @@ async function syncNow() {
   try {
     setStatus('connecting', '正在同步…');
     warning = setTimeout(() => setStatus('offline', '连接较慢 · 本机已保存'), 12000);
-    syncModule ||= await import('./firebase-sync.js?v=3.0.2');
+    syncModule ||= await import('./firebase-sync.js?v=3.0.3');
     const remote = await syncModule.syncAccount(cloneAccount());
     // Account may have changed while the network request was in flight.
     const merged = mergeAccounts(account, remote);
